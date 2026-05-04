@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reisekostenabrechnung – Mülheimer Verband</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,300;1,400&family=Spartan:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --mv-black: #1a1a1a;
+    --mv-ozeanblau: #215c5e;
+    --mv-azorenblau: #0089a8;
+    --mv-grau: #939598;
+    --mv-hellgrau: #f4f4f5;
+    --mv-weiss: #ffffff;
+    --shadow: 0 4px 24px rgba(33,92,94,0.10);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lato', sans-serif; background: #f0f2f4; color: var(--mv-black); min-height: 100vh; }
+
+  .header {
+    background: var(--mv-ozeanblau); color: white;
+    padding: 28px 40px 22px; display: flex; align-items: center; gap: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+  .header-logo {
+    width: 52px; height: 52px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 900; color: white; letter-spacing: -1px; flex-shrink: 0;
+  }
+  .header-text h1 { font-size: 12px; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; opacity: 0.8; margin-bottom: 3px; }
+  .header-text h2 { font-size: 20px; font-weight: 700; }
+  .header-badge {
+    margin-left: auto; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    color: white; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 20px;
+  }
+
+  .progress-bar-wrap { background: var(--mv-ozeanblau); padding: 0 40px 20px; }
+  .progress-track { height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: white; border-radius: 2px; transition: width 0.5s cubic-bezier(.4,0,.2,1); width: 0%; }
+  .progress-labels { display: flex; justify-content: space-between; margin-top: 8px; }
+  .progress-label { font-size: 9px; color: rgba(255,255,255,0.4); letter-spacing: 0.5px; text-transform: uppercase; font-weight: 700; transition: color 0.3s; cursor: pointer; background: none; border: none; font-family: 'Lato', sans-serif; padding: 0; }
+  .progress-label:hover { color: rgba(255,255,255,0.75); }
+  .progress-label.active { color: rgba(255,255,255,0.9); }
+
+  .main { max-width: 780px; margin: 40px auto; padding: 0 20px 80px; }
+
+  .step-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: none; animation: fadeSlide 0.35s ease; }
+  .step-card.active { display: block; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  .step-header {
+    background: linear-gradient(135deg, var(--mv-ozeanblau) 0%, var(--mv-azorenblau) 100%);
+    padding: 28px 36px 22px; color: white; position: relative;
+  }
+  .step-number { font-size: 11px; letter-spacing: 3px; font-weight: 700; text-transform: uppercase; opacity: 0.75; margin-bottom: 4px; }
+  .step-title { font-size: 22px; font-weight: 900; }
+  .step-subtitle { font-size: 13px; opacity: 0.8; margin-top: 4px; font-weight: 300; }
+  .step-icon { position: absolute; right: 32px; top: 50%; transform: translateY(-50%); font-size: 40px; opacity: 0.18; }
+
+  .step-body { padding: 32px 36px; }
+
+  .hint-box {
+    background: #e8f5f6; border-left: 4px solid var(--mv-azorenblau);
+    border-radius: 0 8px 8px 0; padding: 14px 18px; margin-bottom: 28px;
+    font-size: 13.5px; color: #2a5a5c; line-height: 1.65;
+  }
+  .hint-box strong { color: var(--mv-ozeanblau); }
+  .hint-example { margin-top: 10px; font-size: 12.5px; color: #4a8a8c; font-style: italic; background: rgba(255,255,255,0.6); padding: 8px 12px; border-radius: 6px; }
+  .hint-example::before { content: '📌 Beispiel: '; font-style: normal; font-weight: 700; }
+
+  .field-group { margin-bottom: 22px; }
+  .field-group label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--mv-grau); margin-bottom: 7px; }
+  .field-group input, .field-group select, .field-group textarea {
+    width: 100%; border: 2px solid #e5e7eb; border-radius: 8px; padding: 11px 14px;
+    font-family: 'Lato', sans-serif; font-size: 15px; color: var(--mv-black);
+    transition: border-color 0.2s, box-shadow 0.2s; background: white;
+  }
+  .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
+    outline: none; border-color: var(--mv-azorenblau); box-shadow: 0 0 0 3px rgba(0,137,168,0.12);
+  }
+  .field-note { font-size: 12px; color: var(--mv-grau); margin-top: 5px; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+  .month-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 6px; }
+  .month-btn {
+    border: 2px solid #e5e7eb; background: white; border-radius: 8px; padding: 9px 4px;
+    font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700; color: var(--mv-grau);
+    cursor: pointer; text-align: center; transition: all 0.15s;
+  }
+  .month-btn:hover { border-color: var(--mv-azorenblau); color: var(--mv-azorenblau); }
+  .month-btn.selected { border-color: var(--mv-azorenblau); background: var(--mv-azorenblau); color: white; }
+
+  .table-section-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--mv-grau); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb;
+  }
+  .entry-row { background: #fafafa; border: 1px solid #eee; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+  .entry-row-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .entry-num {
+    background: var(--mv-ozeanblau); color: white; width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; flex-shrink: 0;
+  }
+  .btn-remove { margin-left: auto; background: none; border: none; color: #ccc; cursor: pointer; font-size: 20px; line-height: 1; padding: 0 6px; border-radius: 4px; transition: color 0.15s; }
+  .btn-remove:hover { color: #e55; }
+  .btn-add {
+    border: 2px dashed #d1d5db; background: none; border-radius: 8px; padding: 10px 16px;
+    width: 100%; font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700;
+    color: var(--mv-grau); cursor: pointer; transition: all 0.15s; margin-top: 4px;
+  }
+  .btn-add:hover { border-color: var(--mv-azorenblau); color: var(--mv-azorenblau); background: #f0f9fb; }
+
+  .transport-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .transport-btn {
+    border: 2px solid #e5e7eb; background: white; border-radius: 20px; padding: 6px 14px;
+    font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700; color: var(--mv-grau);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .transport-btn:hover { border-color: var(--mv-azorenblau); color: var(--mv-azorenblau); }
+  .transport-btn.selected { border-color: var(--mv-azorenblau); background: var(--mv-azorenblau); color: white; }
+
+  .allowance-grid { display: flex; gap: 10px; margin-top: 6px; }
+  .allowance-btn {
+    flex: 1; border: 2px solid #e5e7eb; background: white; border-radius: 8px; padding: 10px 8px;
+    font-family: 'Lato', sans-serif; font-size: 14px; font-weight: 700; color: var(--mv-grau);
+    cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .allowance-btn small { display: block; font-size: 11px; font-weight: 400; margin-top: 2px; opacity: 0.7; }
+  .allowance-btn.selected { border-color: var(--mv-azorenblau); background: #e8f5f6; color: var(--mv-ozeanblau); }
+
+  .receipt-toggle { display: flex; gap: 10px; margin-top: 6px; }
+  .receipt-btn {
+    flex: 1; border: 2px solid #e5e7eb; background: white; border-radius: 8px; padding: 9px 8px;
+    font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700; color: var(--mv-grau);
+    cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .receipt-btn.selected { border-color: var(--mv-ozeanblau); background: #e8f5f6; color: var(--mv-ozeanblau); }
+
+  .summary-table { border-radius: 10px; overflow: hidden; border: 1px solid #e5e7eb; margin-bottom: 20px; }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 18px; border-bottom: 1px solid #eee; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row.total { background: var(--mv-ozeanblau); color: white; }
+  .summary-label { font-size: 14px; color: var(--mv-grau); }
+  .summary-row.total .summary-label { color: rgba(255,255,255,0.8); font-size: 13px; }
+  .summary-amount { font-weight: 700; font-size: 16px; color: var(--mv-ozeanblau); }
+  .summary-row.total .summary-amount { color: white; font-size: 20px; }
+
+  .checklist-item {
+    display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+    border-radius: 8px; border: 1px solid #eee; margin-bottom: 8px; background: #fafafa;
+  }
+  .checklist-item label { flex: 1; font-size: 14px; cursor: pointer; }
+  .checklist-count {
+    background: white; border: 2px solid #e5e7eb; border-radius: 6px;
+    width: 60px; padding: 5px 8px; text-align: center;
+    font-family: 'Lato', sans-serif; font-size: 14px; font-weight: 700;
+  }
+  .checklist-count:focus { outline: none; border-color: var(--mv-azorenblau); }
+  input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--mv-ozeanblau); cursor: pointer; flex-shrink: 0; }
+
+  .declaration-box {
+    background: #f9f9f9; border: 1px solid #ddd; border-radius: 10px;
+    padding: 20px 22px; font-size: 14px; line-height: 1.7; color: #444; margin-bottom: 24px;
+  }
+
+  .filename-preview {
+    background: #f0f9fb; border: 1px solid #c0e0e5; border-radius: 8px;
+    padding: 10px 16px; font-family: monospace; font-size: 13px; color: var(--mv-ozeanblau);
+    word-break: break-all; margin-top: 6px;
+  }
+
+  .nav-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 36px 26px; border-top: 1px solid #f0f0f0; background: #fafafa;
+  }
+  .btn-back {
+    border: 2px solid #e5e7eb; background: white; border-radius: 8px; padding: 11px 22px;
+    font-family: 'Lato', sans-serif; font-size: 14px; font-weight: 700; color: var(--mv-grau);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn-back:hover { border-color: #aaa; color: var(--mv-black); }
+  .btn-next {
+    border: none; background: var(--mv-azorenblau); color: white; border-radius: 8px; padding: 12px 28px;
+    font-family: 'Lato', sans-serif; font-size: 15px; font-weight: 900; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .btn-next:hover { background: var(--mv-ozeanblau); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,137,168,0.3); }
+  .btn-submit {
+    border: none; background: linear-gradient(135deg, var(--mv-ozeanblau) 0%, var(--mv-azorenblau) 100%);
+    color: white; border-radius: 8px; padding: 13px 32px;
+    font-family: 'Lato', sans-serif; font-size: 15px; font-weight: 900; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 4px 18px rgba(33,92,94,0.4); }
+
+  .success-wrap { text-align: center; padding: 60px 36px 50px; }
+  .success-icon { width: 72px; height: 72px; background: #e8f5f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 24px; }
+  .success-wrap h2 { font-size: 24px; color: var(--mv-ozeanblau); margin-bottom: 10px; }
+  .success-wrap p { color: var(--mv-grau); font-size: 15px; line-height: 1.6; }
+  .nc-link {
+    margin-top: 24px; display: inline-flex; align-items: center; gap: 10px;
+    background: var(--mv-ozeanblau); color: white; text-decoration: none; padding: 12px 24px;
+    border-radius: 8px; font-weight: 700; font-size: 14px; transition: all 0.15s;
+  }
+  .nc-link:hover { background: var(--mv-azorenblau); }
+
+  .upload-zone {
+    border: 2px dashed #0089a8; border-radius: 10px; padding: 28px 20px;
+    text-align: center; cursor: pointer; background: #f0f9fb;
+    color: var(--mv-azorenblau); font-size: 14px; font-weight: 700;
+    transition: all 0.2s; line-height: 1.7;
+  }
+  .upload-zone:hover { background: #e0f4f8; }
+  .upload-zone.drag-over { background: #d0eef6; border-color: var(--mv-ozeanblau); }
+  .upload-zone small { font-weight: 400; color: var(--mv-grau); font-size: 12px; }
+  .file-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+    border: 1px solid #eee; border-radius: 8px; background: #fafafa; margin-top: 8px;
+  }
+  .file-icon { font-size: 20px; flex-shrink: 0; }
+  .file-info { flex: 1; min-width: 0; }
+  .file-name { font-size: 13px; font-weight: 700; color: var(--mv-black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-size { font-size: 11px; color: var(--mv-grau); }
+  .file-remove { background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; padding: 0 4px; flex-shrink: 0; }
+  .file-remove:hover { color: #e55; }
+  .pdf-generating {
+    display: none; position: fixed; inset: 0; background: rgba(33,92,94,0.85);
+    z-index: 9999; align-items: center; justify-content: center; flex-direction: column; color: white;
+  }
+  .pdf-generating.active { display: flex; }
+  .pdf-spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.9s linear infinite; margin-bottom: 18px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pdf-generating p { font-size: 16px; font-weight: 700; margin: 0; }
+  .pdf-generating small { font-size: 13px; opacity: 0.7; margin-top: 6px; }
+
+  @media (max-width: 600px) {
+    .header { padding: 18px 20px; }
+    .header-badge { display: none; }
+    .step-body, .nav-bar { padding-left: 20px; padding-right: 20px; }
+    .step-header { padding: 20px 22px; }
+    .field-row, .field-row-3 { grid-template-columns: 1fr; }
+    .month-grid { grid-template-columns: repeat(4, 1fr); }
+    .progress-bar-wrap { padding: 0 20px 16px; }
+    .progress-labels { display: none; }
+    .step-icon { display: none; }
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+</head>
+<body>
+
+<div class="header">
+  <img src="data:image/png;base64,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" alt="Mülheimer Verband Logo" style="height:52px;width:52px;object-fit:contain;flex-shrink:0;">
+  <div class="header-text">
+    <h1>Mülheimer Verband Freikirchlich-Evangelischer Gemeinden e.V.</h1>
+    <h2>Reisekostenabrechnung</h2>
+  </div>
+  <div class="header-badge">Intern</div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-labels">
+    <button class="progress-label active" id="lbl-0" onclick="goTo(0)">Person</button>
+    <button class="progress-label" id="lbl-1" onclick="goTo(1)">Tagegeld</button>
+    <button class="progress-label" id="lbl-2" onclick="goTo(2)">Übernacht.</button>
+    <button class="progress-label" id="lbl-3" onclick="goTo(3)">Fahrtkosten</button>
+    <button class="progress-label" id="lbl-4" onclick="goTo(4)">Nebenkosten</button>
+    <button class="progress-label" id="lbl-5" onclick="goTo(5)">Eigenbelege</button>
+    <button class="progress-label" id="lbl-6" onclick="goTo(6)">Übersicht</button>
+    <button class="progress-label" id="lbl-7" onclick="goTo(7)">Belege</button>
+    <button class="progress-label" id="lbl-8" onclick="goTo(8)">Abschluss</button>
+  </div>
+</div>
+
+<div class="pdf-generating" id="pdfOverlay">
+  <div class="pdf-spinner"></div>
+  <p>PDF wird erstellt…</p>
+  <small id="pdfStatus">Formular wird verarbeitet</small>
+</div>
+
+<div class="main">
+
+<!-- STEP 0: PERSÖNLICHE ANGABEN -->
+<div class="step-card active" id="step-0">
+  <div class="step-header">
+    <div class="step-number">Schritt 1 von 9</div>
+    <div class="step-title">Persönliche Angaben &amp; Abrechnungszeitraum</div>
+    <div class="step-subtitle">Wer rechnet ab, für welchen Zeitraum?</div>
+    <div class="step-icon">👤</div>
+  </div>
+  <div class="step-body">
+    <div class="hint-box">
+      <strong>Warum diese Angaben?</strong> Damit die Buchhaltung weiß, wer das Geld bekommen soll und für welchen Monat die Reise war. Ohne vollständige Angaben kann keine Überweisung erfolgen.
+      <div class="hint-example">Max Mustermann, Gemeinde Essen, Abrechnung für März 2025, IBAN DE12 3456 7890 1234 5678 90</div>
+    </div>
+    <div class="field-row">
+      <div class="field-group"><label>Nachname *</label><input type="text" id="f-nachname" placeholder="z.B. Mustermann"></div>
+      <div class="field-group"><label>Vorname *</label><input type="text" id="f-vorname" placeholder="z.B. Max"></div>
+    </div>
+    <div class="field-group"><label>Gemeinde *</label><input type="text" id="f-gemeinde" placeholder="z.B. Gemeinde Essen"></div>
+    <div class="field-group">
+      <label>Abrechnungsmonat *</label>
+      <div class="month-grid">
+        <button class="month-btn" data-month="01" onclick="selectMonth(this)">Jan</button>
+        <button class="month-btn" data-month="02" onclick="selectMonth(this)">Feb</button>
+        <button class="month-btn" data-month="03" onclick="selectMonth(this)">Mär</button>
+        <button class="month-btn" data-month="04" onclick="selectMonth(this)">Apr</button>
+        <button class="month-btn" data-month="05" onclick="selectMonth(this)">Mai</button>
+        <button class="month-btn" data-month="06" onclick="selectMonth(this)">Jun</button>
+        <button class="month-btn" data-month="07" onclick="selectMonth(this)">Jul</button>
+        <button class="month-btn" data-month="08" onclick="selectMonth(this)">Aug</button>
+        <button class="month-btn" data-month="09" onclick="selectMonth(this)">Sep</button>
+        <button class="month-btn" data-month="10" onclick="selectMonth(this)">Okt</button>
+        <button class="month-btn" data-month="11" onclick="selectMonth(this)">Nov</button>
+        <button class="month-btn" data-month="12" onclick="selectMonth(this)">Dez</button>
+      </div>
+    </div>
+    <div class="field-group"><label>Abrechnungsjahr *</label><input type="number" id="f-jahr" value="2026" min="2020" max="2099"></div>
+    <div class="field-group">
+      <label>IBAN (Erstattungskonto)</label>
+      <input type="text" id="f-iban" placeholder="DE12 3456 7890 1234 5678 90" maxlength="34">
+      <div class="field-note">Nur ausfüllen, wenn sich Ihre IBAN geändert hat oder der Buchhaltung noch nicht bekannt ist.</div>
+    </div>
+  </div>
+  <div class="nav-bar"><span></span><button class="btn-next" onclick="goTo(1)">Weiter: Tagegeld →</button></div>
+</div>
+
+<!-- STEP 1: TAGEGELD -->
+<div class="step-card" id="step-1">
+  <div class="step-header">
+    <div class="step-number">Schritt 2 von 9</div>
+    <div class="step-title">Verpflegungsmehraufwand (Tagegeld)</div>
+    <div class="step-subtitle">Für Reisen mit mehr als 8 Stunden Abwesenheit</div>
+    <div class="step-icon">🍽️</div>
+  </div>
+  <div class="step-body">
+    <div class="hint-box">
+      <strong>Was ist Tagegeld?</strong> Wenn du für einen Dienst reist und mindestens 8 Stunden von zuhause weg bist, bekommst du einen pauschalen Betrag – ganz ohne Quittungen. Es wird anerkannt, dass unterwegs mehr Geld für Essen draufgeht als zuhause.<br><br>
+      <strong>Wie viel?</strong> <strong>14 €</strong> bei 8–24 Std. Abwesenheit | <strong>28 €</strong> bei 24 Std. (mehrtägige Reise).<br><br>
+      <strong style="color:#b35c00;">⚠️ Kürzung bei gestellten Mahlzeiten:</strong> War eine Mahlzeit bereits durch den Veranstalter, das Hotel o.ä. gestellt (ohne eigene Kosten), muss der Tagessatz entsprechend gekürzt werden. Die Kürzungsbeträge berechnen sich stets auf Grundlage der <strong>Ganztagespauschale (28 €)</strong> und gelten in voller Höhe – auch an halben Reisetagen sowie An- und Abreisetagen:<br>
+      &nbsp;&nbsp;&nbsp;• <strong>Frühstück gestellt:</strong> −5,60 €<br>
+      &nbsp;&nbsp;&nbsp;• <strong>Mittagessen gestellt:</strong> −11,20 €<br>
+      &nbsp;&nbsp;&nbsp;• <strong>Abendessen gestellt:</strong> −11,20 €<br>
+      Bitte für jeden Reisetag angeben, welche Mahlzeiten gestellt wurden.
+      <div class="hint-example">Mo, 03.03.2025 · Konferenz Mülheim · 11,5 Std. → 14 € Tagegeld · Mittagessen durch Veranstalter gestellt → −5,60 € → <strong>8,40 € netto</strong></div>
+    </div>
+    <div class="table-section-title">Reisetage</div>
+    <div id="tagegeld-rows"></div>
+    <button class="btn-add" onclick="addRow('tagegeld')">+ Reisetag hinzufügen</button>
+    <div class="field-note" style="margin-top:12px;">Keine Tagegeld-Ansprüche? Diesen Schritt einfach überspringen.</div>
+  </div>
+  <div class="nav-bar"><button class="btn-back" onclick="goTo(0)">← Zurück</button><button class="btn-next" onclick="goTo(2)">Weiter: Übernachtung →</button></div>
+</div>
+
+<!-- STEP 2: ÜBERNACHTUNG -->
+<div class="step-card" id="step-2">
+  <div class="step-header">
+    <div class="step-number">Schritt 3 von 9</div>
+    <div class="step-title">Übernachtungskosten</div>
+    <div class="step-subtitle">Hotel, Pension oder Übernachtungspauschale</div>
+    <div class="step-icon">🏨</div>
+  </div>
+  <div class="step-body">
+    <div style="background:#fff3cd;border-left:5px solid #e6a817;border-radius:0 10px 10px 0;padding:16px 20px;margin-bottom:20px;font-size:14px;color:#5a3e00;line-height:1.65;">
+      <strong style="font-size:16px;color:#b35c00;">📎 Wichtiger Hinweis: Belege hochladen!</strong><br><br>
+      Damit deine Abrechnung abgeschlossen werden kann, müssen am Ende <strong>alle Belege digital hochgeladen</strong> werden. Scanne oder fotografiere jetzt bereits deine Belege (Hotelrechnungen, Tickets, Quittungen), damit du sie beim letzten Schritt direkt hochladen kannst.<br>
+      <strong>Ohne Belege ist keine Erstattung möglich.</strong>
+    </div>
+    <div class="hint-box">
+      <strong>Was gehört hier rein?</strong> Jede Übernachtung im Rahmen einer Dienstreise. Entweder du reichst die echte Hotelrechnung ein oder du nimmst die Pauschale von 20 €, z.B. wenn du privat übernachtet hast.<br><br>
+      <strong>Wichtig:</strong> Originalrechnungen müssen auf den <em>Mülheimer Verband</em> bzw. die Gemeinde ausgestellt sein, nicht auf dich privat. Ohne korrekte Rechnungsadresse gibt es nur die 20 €-Pauschale.
+      <div class="hint-example">04.03.2025 · Hotel Ibis Düsseldorf · 89,00 € · Originalrechnung auf Gemeinde Essen – Beleg anbei</div>
+    </div>
+    <div class="table-section-title">Übernachtungen</div>
+    <div id="uebernachtung-rows"></div>
+    <button class="btn-add" onclick="addRow('uebernachtung')">+ Übernachtung hinzufügen</button>
+  </div>
+  <div class="nav-bar"><button class="btn-back" onclick="goTo(1)">← Zurück</button><button class="btn-next" onclick="goTo(3)">Weiter: Fahrtkosten →</button></div>
+</div>
+
+<!-- STEP 3: FAHRTKOSTEN -->
+<div class="step-card" id="step-3">
+  <div class="step-header">
+    <div class="step-number">Schritt 4 von 9</div>
+    <div class="step-title">Fahrtkosten</div>
+    <div class="step-subtitle">PKW, Bahn, ÖPNV, Taxi oder Flug</div>
+    <div class="step-icon">🚗</div>
+  </div>
+  <div class="step-body">
+    <div class="hint-box">
+      <strong>Wie wird abgerechnet?</strong><br>
+      • <strong>PKW:</strong> 0,38 € pro Kilometer (Hin- und Rückfahrt separat eintragen) – gilt seit 1.1.2026. Routennachweis (z.B. Google Maps Screenshot) als Beleg beilegen.<br>
+      • <strong>Bahn / ÖPNV / Flug:</strong> Tatsächlicher Ticketpreis – Originalticket oder Buchungsbestätigung als Beleg.<br>
+      • <strong>Taxi:</strong> Tatsächlicher Preis laut Taxiquittung.
+      <div class="hint-example">03.03.2025 · Hamburg Hbf → Mülheim an der Ruhr · Bahn · 58,90 € · Buchungsbestätigung anbei</div>
+    </div>
+    <div class="table-section-title">Fahrten</div>
+    <div id="fahrt-rows"></div>
+    <button class="btn-add" onclick="addRow('fahrt')">+ Fahrt hinzufügen</button>
+  </div>
+  <div class="nav-bar"><button class="btn-back" onclick="goTo(2)">← Zurück</button><button class="btn-next" onclick="goTo(4)">Weiter: Nebenkosten →</button></div>
+</div>
+
+<!-- STEP 4: NEBENKOSTEN -->
+<div class="step-card" id="step-4">
+  <div class="step-header">
+    <div class="step-number">Schritt 5 von 9</div>
+    <div class="step-title">Nebenkosten</div>
+    <div class="step-subtitle">Parkgebühren, Gepäck und weitere Auslagen</div>
+    <div class="step-icon">🧾</div>
+  </div>
+  <div class="step-body">
+    <div class="hint-box">
+      <strong>Was zählt als Nebenkosten?</strong> Alles direkt Reise-bedingte, was nicht schon erfasst wurde – z.B. Parkgebühren, Gepäckaufbewahrung oder Mautgebühren.<br><br>
+      <strong style="color:#b35c00;">🍽️ Hinweis zur Spesenregelung:</strong> Die geltende Spesenregelung des Mülheimer Verbands <strong>deckt alle Mahlzeiten des Einreichenden bereits vollständig ab</strong> – dafür gibt es das Tagegeld! Eigene Mahlzeiten dürfen daher nicht separat als Beleg eingereicht werden.
+      <div class="hint-example">03.03.2025 · Parkgebühr Parkhaus Mülheim Stadtmitte · 6,00 € · Kassenbon anbei</div>
+    </div>
+    <div class="table-section-title">Nebenkosten-Einträge</div>
+    <div id="neben-rows"></div>
+    <button class="btn-add" onclick="addRow('neben')">+ Nebenkosteneintrag hinzufügen</button>
+  </div>
+  <div class="nav-bar"><button class="btn-back" onclick="goTo(3)">← Zurück</button><button class="btn-next" onclick="goTo(5)">Weiter: Eigenbelege →</button></div>
+</div>
+
+<!-- STEP 5: EIGENBELEGE -->
+<div class="step-card" id="step-5">
+  <div class="step-header">
+    <div class="step-number">Schritt 6 von 9</div>
+    <div class="step-title">Eigenbelege (Ersatzbelege)</div>
+    <div class="step-subtitle">Nur wenn kein Fremdbeleg erhältlich war</div>
+    <div class="step-icon">✍️</div>
+  </div>
+  <div class="step-body">
+    <div class="hint-box">
+      <strong>Was ist ein Eigenbeleg?</strong> Du hast Geld ausgegeben, aber keine Quittung bekommen – z.B. weil der Automat keinen Beleg gedruckt hat. Als Ersatz füllst du das separate Eigenbeleg-Formular aus und begründest, warum du keinen Fremdbeleg hast.<br><br>
+      <strong>Achtung:</strong> Eigenbelege sind die Ausnahme, nicht die Regel. Die Buchhaltung prüft die Begründung kritisch. Ohne plausible Erklärung kann die Erstattung abgelehnt werden.<br><br>
+      <strong>Wichtig:</strong> Die geltende <em>Spesenregelung des Mülheimer Verbands</em> ist für alle Abrechnungen maßgeblich. Ausgaben, die bereits durch die Spesenregelung abgedeckt sind (z.B. Verpflegung), können nicht zusätzlich als Eigenbeleg geltend gemacht werden.
+      <div class="hint-example">04.03.2025 · Parkautomat ohne Druckfunktion · Begründung: Automat defekt, Foto als Nachweis · 3,00 €</div>
+    </div>
+    <div class="table-section-title">Eigenbelege</div>
+    <div id="eigen-rows"></div>
+    <button class="btn-add" onclick="addRow('eigen')">+ Eigenbeleg hinzufügen</button>
+    <div class="field-note" style="margin-top:12px;">Keine Eigenbelege? Diesen Schritt einfach überspringen.</div>
+  </div>
+  <div class="nav-bar"><button class="btn-back" onclick="goTo(4)">← Zurück</button><button class="btn-next" onclick="goTo(6)">Weiter: Gesamtübersicht →</button></div>
+</div>
+
+<!-- STEP 6: ZUSAMMENFASSUNG -->
+<div class="step-card" id="step-6">
+  <div class="step-header">
+    <div class="step-number">Schritt 7 von 9</div>
+    <div class="step-title">Gesamtübersicht &amp; Erstattungsbetrag</div>
+    <div class="step-subtitle">Alle Positionen auf einen Blick</div>
+    <div class="step-icon">📊</div>
+  </div>
+  <div class="step-body">
+    <div class="hint-box"><strong>Prüfe nochmals alles durch.</strong> Alle Beträge wurden automatisch zusammengezählt. Stimmt etwas nicht? Geh zurück und korrigiere den betreffenden Abschnitt.</div>
+    <div class="summary-table" id="summaryTable"></div>
+  </div>
+  <div class="nav-bar"><button class="btn-back" onclick="goTo(5)">← Zurück</button><button class="btn-next" onclick="goTo(7)">Weiter: Belege →</button></div>
+</div>
+
+<!-- STEP 7: BELEGE -->
+<div class="step-card" id="step-7">
+  <div class="step-header">
+    <div class="step-number">Schritt 8 von 9</div>
+    <div class="step-title">Belegübersicht (Vollständigkeitserklärung)</div>
+    <div class="step-subtitle">Wie viele Belege fügst du bei?</div>
+    <div class="step-icon">📎</div>
+  </div>
+  <div class="step-body">
+    <div class="hint-box">
+      <strong>Warum Belege zählen?</strong> Die Buchhaltung gleicht die eingereichten Belege mit deinen Einträgen ab. Fehlt ein Beleg, kann die entsprechende Position nicht erstattet werden. Hake ab und trage ein, wie viele du von jeder Sorte beifügst.
+      <div class="hint-example">1 Hotelrechnung + 2 Bahntickets + 3 Kassenbelege → genau so eintragen</div>
+    </div>
+    <div class="checklist-item"><input type="checkbox" id="chk1"><label for="chk1">Hotelrechnungen (Originalbelege auf Vereinsname)</label><input type="number" class="checklist-count" id="cnt1" min="0" value="0"></div>
+    <div class="checklist-item"><input type="checkbox" id="chk2"><label for="chk2">Fahrkarten / Boardingpässe / Buchungsbestätigungen</label><input type="number" class="checklist-count" id="cnt2" min="0" value="0"></div>
+    <div class="checklist-item"><input type="checkbox" id="chk4"><label for="chk4">Kassenbelege / Quittungen (Nebenkosten)</label><input type="number" class="checklist-count" id="cnt4" min="0" value="0"></div>
+    <div class="checklist-item"><input type="checkbox" id="chk5"><label for="chk5">Eigenbelege mit ausgefülltem Eigenbeleg-Formular</label><input type="number" class="checklist-count" id="cnt5" min="0" value="0"></div>
+    <div class="checklist-item"><input type="checkbox" id="chk6"><label for="chk6">Routennachweise (bei PKW-Nutzung)</label><input type="number" class="checklist-count" id="cnt6" min="0" value="0"></div>
+  </div>
+  <div class="nav-bar"><button class="btn-back" onclick="goTo(6)">← Zurück</button><button class="btn-next" onclick="goTo(8)">Weiter: Abschluss →</button></div>
+</div>
+
+<!-- STEP 8: ABSCHLUSS -->
+<div class="step-card" id="step-8">
+  <div class="step-header">
+    <div class="step-number">Schritt 9 von 9</div>
+    <div class="step-title">Erklärung &amp; Einreichung</div>
+    <div class="step-subtitle">Abschließende Bestätigung und PDF-Speicherung</div>
+    <div class="step-icon">✅</div>
+  </div>
+  <div class="step-body">
+    <div class="hint-box">
+      <strong>Letzter Schritt!</strong> Mit dem Absenden bestätigst du, dass alle Angaben korrekt und vollständig sind. Das Dokument wird automatisch als PDF heruntergeladen und kann anschließend <strong>per E-Mail an die Buchhaltung der Gemeinde bzw. den Ortskassierer</strong> gesendet werden. Bitte die Belege als Scan oder Foto ebenfalls anfügen. Die unterschriebene Abrechnung muss spätestens 4 Wochen nach Ende des Abrechnungsmonats eingereicht werden.
+    </div>
+    <div class="field-group">
+      <label>Datum der Einreichung</label>
+      <input type="date" id="f-datum">
+    </div>
+
+    <div class="field-group">
+      <label>📎 Belege &amp; Rechnungen hochladen</label>
+      <div class="hint-box" style="margin-bottom:12px;margin-top:6px;">
+        <strong>Belege direkt hier hochladen!</strong> Fotos, Scans oder PDFs deiner Rechnungen und Quittungen werden automatisch der Abrechnung angehängt – so entsteht <strong>ein einziges PDF-Dokument</strong>, das du per E-Mail an die Buchhaltung schicken kannst.
+        <div class="hint-example">Alle Fotos/Scans der Belege hochladen – JPG, PNG oder PDF. Mehrere Dateien gleichzeitig möglich.</div>
+      </div>
+      <div class="upload-zone" id="uploadZone"
+        ondragover="event.preventDefault();this.classList.add('drag-over')"
+        ondragleave="this.classList.remove('drag-over')"
+        ondrop="event.preventDefault();this.classList.remove('drag-over');handleFiles(event.dataTransfer.files)"
+        onclick="document.getElementById('fileInput').click()">
+        📎 Klicken oder Belege hierher ziehen<br>
+        <small>JPG, PNG, PDF – mehrere Dateien gleichzeitig möglich</small>
+      </div>
+      <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.pdf" style="display:none" onchange="handleFiles(this.files)">
+      <div id="fileList"></div>
+    </div>
+
+    <div class="field-group">
+      <label>Dateiname der PDF</label>
+      <div class="filename-preview" id="filenamePreview">—</div>
+      <div class="field-note">Das PDF wird direkt auf deinem Gerät gespeichert und kann dann per Mail eingereicht werden.</div>
+    </div>
+
+    <div class="declaration-box" style="margin-top:24px;">
+      Ich erkläre hiermit, dass sämtliche aufgeführten Ausgaben dienstlich veranlasst waren, die Angaben vollständig und korrekt sind, und alle beigefügten Belege echt und unverfälscht sind. Mir ist bekannt, dass Falschangaben arbeitsrechtliche Konsequenzen haben können.
+    </div>
+  </div>
+  <div class="nav-bar"><button class="btn-back" onclick="goTo(7)">← Zurück</button><button class="btn-submit" onclick="submitForm()">✓ Abrechnung einreichen &amp; PDF speichern</button></div>
+</div>
+
+<!-- SUCCESS -->
+<div class="step-card" id="step-success">
+  <div class="success-wrap">
+    <div class="success-icon">✅</div>
+    <h2>PDF wurde heruntergeladen!</h2>
+    <p>Deine Reisekostenabrechnung wurde als PDF auf deinem Gerät gespeichert.</p>
+    <div class="filename-preview" id="successFilename" style="margin: 20px auto; max-width: 500px;"></div>
+    <p id="successFileCount" style="margin-top:4px;font-size:13px;color:var(--mv-azorenblau);font-weight:700;"></p>
+    <p style="margin-top:12px; font-size:13px;">Bitte sende das PDF zusammen mit allen Belegen <strong>per E-Mail an die Buchhaltung deiner Gemeinde bzw. den Ortskassierer</strong>.<br>Frist: innerhalb von 4 Wochen nach Abschluss der Reise.</p>
+    <br>
+    <button class="btn-back" style="margin: 16px auto 0; display:block;" onclick="resetForm()">Neue Abrechnung erstellen</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+let currentStep = 0;
+const TOTAL = 9;
+let selectedMonth = '';
+let uploadedFiles = [];
+
+function goTo(step) {
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  currentStep = step;
+  document.getElementById('step-' + currentStep).classList.add('active');
+  updateProgress();
+  if (step === 6) buildSummary();
+  if (step === 8) updateFilenamePreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function updateProgress() {
+  const pct = (currentStep / (TOTAL - 1)) * 100;
+  document.getElementById('progressFill').style.width = Math.min(pct, 100) + '%';
+  for (let i = 0; i < TOTAL; i++) {
+    const lbl = document.getElementById('lbl-' + i);
+    if (lbl) lbl.classList.toggle('active', i <= currentStep);
+  }
+}
+function selectMonth(btn) {
+  document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMonth = btn.dataset.month;
+}
+
+// ── FILE UPLOAD ──
+function handleFiles(files) {
+  Array.from(files).forEach(file => {
+    if (!['image/jpeg','image/png','application/pdf'].includes(file.type)) return;
+    uploadedFiles.push({ file, name: file.name, size: file.size, type: file.type });
+  });
+  renderFileList();
+}
+function renderFileList() {
+  const list = document.getElementById('fileList');
+  if (!uploadedFiles.length) { list.innerHTML = ''; return; }
+  list.innerHTML = uploadedFiles.map((f, i) => {
+    const icon = f.type === 'application/pdf' ? '📄' : '🖼️';
+    const kb = (f.size/1024).toFixed(0);
+    return `<div class="file-item"><span class="file-icon">${icon}</span><div class="file-info"><div class="file-name">${f.name}</div><div class="file-size">${kb} KB</div></div><button class="file-remove" onclick="removeFile(${i})">×</button></div>`;
+  }).join('');
+}
+function removeFile(idx) { uploadedFiles.splice(idx, 1); renderFileList(); }
+
+// ── TAGEGELD MEAL DEDUCTION ──
+// Brutto: 28€ (24h) or 14€ (<24h)
+// Frühstück: -20% of 28 = -5.60 / of 14 = -2.80
+// Mittag: -40% of 28 = -11.20 / of 14 = -5.60
+// Abend: -40% of 28 = -11.20 / of 14 = -5.60
+function calcTagesgeldNet(row) {
+  const btn = row.querySelector('.allowance-btn.selected');
+  if (!btn) return 0;
+  const brutto = parseFloat(btn.dataset.val) || 0;
+  // Kürzungen immer auf Basis der Ganztagespauschale (28 €) – unabhängig von der gewählten Stufe
+  let abzug = 0;
+  if (row.querySelector('.cb-frueh')?.checked)  abzug += 5.60;   // 20% von 28 €
+  if (row.querySelector('.cb-mittag')?.checked) abzug += 11.20;  // 40% von 28 €
+  if (row.querySelector('.cb-abend')?.checked)  abzug += 11.20;  // 40% von 28 €
+  const net = Math.max(0, brutto - abzug);
+  const netEl = row.querySelector('.tg-netto');
+  if (netEl) netEl.textContent = net.toFixed(2) + ' €';
+  return net;
+}
+function updateTagesgeldRow(row) {
+  calcTagesgeldNet(row);
+}
+
+// ── ROW BUILDERS ──
+function addRow(type) {
+  const container = document.getElementById(type + '-rows');
+  const idx = container.children.length + 1;
+  const div = document.createElement('div');
+  div.className = 'entry-row';
+
+  if (type === 'tagegeld') {
+    div.innerHTML = `<div class="entry-row-header"><div class="entry-num">${idx}</div><strong style="font-size:14px;">Reisetag ${idx}</strong><button class="btn-remove" onclick="this.closest('.entry-row').remove();reindex('tagegeld')">×</button></div>
+      <div class="field-row-3">
+        <div class="field-group" style="margin:0"><label>Datum</label><input type="date" class="tg-datum"></div>
+        <div class="field-group" style="margin:0"><label>Reiseziel</label><input type="text" class="tg-ziel" placeholder="z.B. Mülheim"></div>
+        <div class="field-group" style="margin:0"><label>Dauer (Std.)</label><input type="number" class="tg-std" placeholder="z.B. 11.5" step="0.5" min="0"></div>
+      </div>
+      <div class="field-group" style="margin-top:12px"><label>Tagegeld-Pauschale (Brutto)</label>
+        <div class="allowance-grid">
+          <button class="allowance-btn" data-val="28" onclick="toggleAllowance(this);updateTagesgeldRow(this.closest('.entry-row'))">28 €<small>24 Stunden</small></button>
+          <button class="allowance-btn" data-val="14" onclick="toggleAllowance(this);updateTagesgeldRow(this.closest('.entry-row'))">14 €<small>8 bis 24 Std.</small></button>
+        </div>
+      </div>
+      <div class="field-group" style="margin-top:12px;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:12px 14px;">
+        <label style="color:#b35c00;">Gestellte Mahlzeiten (Kürzung des Tagegelds)</label>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+          <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;color:#333;cursor:pointer;">
+            <input type="checkbox" class="cb-frueh" onchange="updateTagesgeldRow(this.closest('.entry-row'))" style="width:16px;height:16px;">
+            Frühstück gestellt <span style="color:#b35c00;font-weight:700;">−5,60 €</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;color:#333;cursor:pointer;">
+            <input type="checkbox" class="cb-mittag" onchange="updateTagesgeldRow(this.closest('.entry-row'))" style="width:16px;height:16px;">
+            Mittagessen gestellt <span style="color:#b35c00;font-weight:700;">−11,20 €</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;color:#333;cursor:pointer;">
+            <input type="checkbox" class="cb-abend" onchange="updateTagesgeldRow(this.closest('.entry-row'))" style="width:16px;height:16px;">
+            Abendessen gestellt <span style="color:#b35c00;font-weight:700;">−11,20 €</span>
+          </label>
+        </div>
+        <div style="margin-top:10px;font-size:13px;color:#555;">
+          Netto-Tagegeld: <strong class="tg-netto" style="font-size:16px;color:var(--mv-ozeanblau);">0,00 €</strong>
+        </div>
+      </div>`;
+  } else if (type === 'uebernachtung') {
+    div.innerHTML = `<div class="entry-row-header"><div class="entry-num">${idx}</div><strong style="font-size:14px;">Übernachtung ${idx}</strong><button class="btn-remove" onclick="this.closest('.entry-row').remove();reindex('uebernachtung')">×</button></div>
+      <div class="field-row"><div class="field-group" style="margin:0"><label>Datum</label><input type="date" class="ue-datum"></div><div class="field-group" style="margin:0"><label>Unterkunft / Ort</label><input type="text" class="ue-ort" placeholder="z.B. Hotel Ibis Mülheim"></div></div>
+      <div class="field-row" style="margin-top:12px"><div class="field-group" style="margin:0"><label>Art der Abrechnung</label><div class="receipt-toggle"><button class="receipt-btn" onclick="toggleReceipt(this)">Originalrechnung</button><button class="receipt-btn" onclick="toggleReceipt(this)">Pauschale 20 €</button></div></div><div class="field-group" style="margin:0"><label>Betrag (€)</label><input type="number" class="ue-betrag" placeholder="0.00" step="0.01" min="0"></div></div>`;
+  } else if (type === 'fahrt') {
+    div.innerHTML = `<div class="entry-row-header"><div class="entry-num">${idx}</div><strong style="font-size:14px;">Fahrt ${idx}</strong><button class="btn-remove" onclick="this.closest('.entry-row').remove();reindex('fahrt')">×</button></div>
+      <div class="field-row"><div class="field-group" style="margin:0"><label>Datum</label><input type="date" class="fa-datum"></div><div class="field-group" style="margin:0"><label>Strecke (Von → Nach)</label><input type="text" class="fa-strecke" placeholder="z.B. Hamburg → Mülheim"></div></div>
+      <div class="field-group" style="margin-top:12px"><label>Verkehrsmittel</label>
+        <div class="transport-grid">
+          <button class="transport-btn" onclick="toggleTransport(this,event,'pkw')">🚗 PKW</button>
+          <button class="transport-btn" onclick="toggleTransport(this,event,'other')">🚂 Bahn</button>
+          <button class="transport-btn" onclick="toggleTransport(this,event,'other')">🚌 ÖPNV</button>
+          <button class="transport-btn" onclick="toggleTransport(this,event,'other')">🚕 Taxi</button>
+          <button class="transport-btn" onclick="toggleTransport(this,event,'other')">✈️ Flug</button>
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:12px">
+        <div class="field-group fa-km-wrap" style="margin:0;display:none"><label>Kilometer</label><input type="number" class="fa-km" placeholder="z.B. 120" step="1" min="0" oninput="calcFahrtkostenBetrag(this.closest('.entry-row'))"></div>
+        <div class="field-group" style="margin:0"><label>Betrag (€)</label><input type="number" class="fa-betrag" placeholder="0.00" step="0.01" min="0" readonly style="background:#f4f4f5;color:#555;"></div>
+      </div>`;
+  } else if (type === 'neben') {
+    div.innerHTML = `<div class="entry-row-header"><div class="entry-num">${idx}</div><strong style="font-size:14px;">Eintrag ${idx}</strong><button class="btn-remove" onclick="this.closest('.entry-row').remove();reindex('neben')">×</button></div>
+      <div class="field-row"><div class="field-group" style="margin:0"><label>Datum</label><input type="date" class="nb-datum"></div><div class="field-group" style="margin:0"><label>Art der Ausgabe</label><input type="text" class="nb-art" placeholder="z.B. Parkgebühr, Gepäck"></div></div>
+      <div class="field-row" style="margin-top:12px"><div class="field-group" style="margin:0"><label>Betrag (€)</label><input type="number" class="nb-betrag" placeholder="0.00" step="0.01" min="0"></div><div class="field-group" style="margin:0"><label>Belegart</label><div class="receipt-toggle"><button class="receipt-btn" onclick="toggleReceipt(this)">Beleg</button><button class="receipt-btn" onclick="toggleReceipt(this)">Kassenbon</button></div></div></div>`;
+  } else if (type === 'eigen') {
+    div.innerHTML = `<div class="entry-row-header"><div class="entry-num">${idx}</div><strong style="font-size:14px;">Eigenbeleg ${idx}</strong><button class="btn-remove" onclick="this.closest('.entry-row').remove();reindex('eigen')">×</button></div>
+      <div class="field-row"><div class="field-group" style="margin:0"><label>Datum</label><input type="date" class="eg-datum"></div><div class="field-group" style="margin:0"><label>Art (Kurzbeschreibung)</label><input type="text" class="eg-art" placeholder="z.B. Parkticket ohne Ausgabe"></div></div>
+      <div class="field-row" style="margin-top:12px"><div class="field-group" style="margin:0"><label>Begründung fehlender Fremdbeleg</label><input type="text" class="eg-bgr" placeholder="z.B. Automat defekt"></div><div class="field-group" style="margin:0"><label>Betrag (€)</label><input type="number" class="eg-betrag" placeholder="0.00" step="0.01" min="0"></div></div>
+      <div class="field-group" style="margin-top:12px"><label>Eigenbeleg-Formular</label><div class="receipt-toggle"><button class="receipt-btn" onclick="toggleReceipt(this)">✅ Beigefügt</button><button class="receipt-btn" onclick="toggleReceipt(this)">⚠️ Fehlt noch</button></div></div>`;
+  }
+  container.appendChild(div);
+}
+function reindex(type) {
+  document.querySelectorAll(`#${type}-rows .entry-row`).forEach((r,i) => {
+    const n = r.querySelector('.entry-num'); if (n) n.textContent = i+1;
+  });
+}
+function toggleAllowance(btn) {
+  btn.closest('.allowance-grid').querySelectorAll('.allowance-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function toggleTransport(btn, e, mode) {
+  e.preventDefault();
+  btn.closest('.transport-grid').querySelectorAll('.transport-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const row = btn.closest('.entry-row');
+  const kmWrap = row.querySelector('.fa-km-wrap');
+  const betragInput = row.querySelector('.fa-betrag');
+  if (mode === 'pkw') {
+    kmWrap.style.display = 'block';
+    betragInput.readOnly = true;
+    betragInput.style.background = '#f4f4f5';
+    betragInput.style.color = '#555';
+    calcFahrtkostenBetrag(row);
+  } else {
+    kmWrap.style.display = 'none';
+    betragInput.readOnly = false;
+    betragInput.style.background = 'white';
+    betragInput.style.color = '';
+    betragInput.placeholder = '0.00';
+  }
+}
+function calcFahrtkostenBetrag(row) {
+  const km = parseFloat(row.querySelector('.fa-km')?.value) || 0;
+  const betrag = (km * 0.38).toFixed(2);
+  const betragEl = row.querySelector('.fa-betrag');
+  if (betragEl) betragEl.value = betrag;
+}
+function toggleReceipt(btn) {
+  btn.closest('.receipt-toggle').querySelectorAll('.receipt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+// ── SUMS ──
+function sumTagegeld() {
+  let t=0;
+  document.querySelectorAll('#tagegeld-rows .entry-row').forEach(r=>{ t += calcTagesgeldNet(r); });
+  return t;
+}
+function sumField(c,cls) { let t=0; document.querySelectorAll(`#${c} .${cls}`).forEach(i=>{ t+=parseFloat(i.value)||0; }); return t; }
+
+function buildSummary() {
+  const items = [
+    {label:'2 · Verpflegungsmehraufwand (Tagegeld)', val:sumTagegeld()},
+    {label:'3 · Übernachtungskosten', val:sumField('uebernachtung-rows','ue-betrag')},
+    {label:'4 · Fahrtkosten', val:sumField('fahrt-rows','fa-betrag')},
+    {label:'5 · Nebenkosten', val:sumField('neben-rows','nb-betrag')},
+    {label:'6 · Eigenbelege', val:sumField('eigen-rows','eg-betrag')},
+  ];
+  const total = items.reduce((s,i)=>s+i.val,0);
+  document.getElementById('summaryTable').innerHTML =
+    items.map(i=>`<div class="summary-row"><span class="summary-label">${i.label}</span><span class="summary-amount">${i.val.toFixed(2)} €</span></div>`).join('') +
+    `<div class="summary-row total"><span class="summary-label">GESAMT-ERSTATTUNGSBETRAG</span><span class="summary-amount">${total.toFixed(2)} €</span></div>`;
+}
+function updateFilenamePreview() {
+  document.getElementById('f-datum').value = new Date().toISOString().split('T')[0];
+  document.getElementById('filenamePreview').textContent = buildFilename();
+}
+function buildFilename() {
+  const jahr = document.getElementById('f-jahr').value||'JJJJ';
+  const monat = selectedMonth||'MM';
+  const gem = (document.getElementById('f-gemeinde').value||'Gemeinde').replace(/\s+/g,'-').replace(/[^a-zA-ZäöüÄÖÜß0-9-]/g,'');
+  const name = (document.getElementById('f-nachname').value||'Name').replace(/\s+/g,'-');
+  const vorn = (document.getElementById('f-vorname').value||'Vorname').replace(/\s+/g,'-');
+  return `${jahr}_${monat}_${gem}_${name}_${vorn}.pdf`;
+}
+function submitForm() {
+  if (!document.getElementById('f-nachname').value||!document.getElementById('f-vorname').value||!selectedMonth) {
+    alert('Bitte fülle mindestens Name, Vorname und Abrechnungsmonat aus.'); return;
+  }
+  generateAndDownloadPDF(buildFilename());
+}
+
+// ── PDF GENERATION ──
+async function generateAndDownloadPDF(filename) {
+  const overlay = document.getElementById('pdfOverlay');
+  const status  = document.getElementById('pdfStatus');
+  overlay.classList.add('active');
+  try {
+    const MONTHS = {'01':'Januar','02':'Februar','03':'März','04':'April','05':'Mai','06':'Juni',
+      '07':'Juli','08':'August','09':'September','10':'Oktober','11':'November','12':'Dezember'};
+    const name  = document.getElementById('f-nachname').value;
+    const vorn  = document.getElementById('f-vorname').value;
+    const gem   = document.getElementById('f-gemeinde').value;
+    const jahr  = document.getElementById('f-jahr').value;
+    const iban  = document.getElementById('f-iban').value;
+    const datum = document.getElementById('f-datum').value;
+    const tgSum = sumTagegeld();
+    const ueSum = sumField('uebernachtung-rows','ue-betrag');
+    const faSum = sumField('fahrt-rows','fa-betrag');
+    const nbSum = sumField('neben-rows','nb-betrag');
+    const egSum = sumField('eigen-rows','eg-betrag');
+    const total = tgSum+ueSum+faSum+nbSum+egSum;
+
+    status.textContent = 'Abrechnung wird als PDF aufbereitet…';
+    const {jsPDF} = window.jspdf;
+    const doc = new jsPDF({orientation:'p', unit:'mm', format:'a4'});
+
+    // Colors
+    const TEAL  = [33,92,94];
+    const TEAL2 = [0,137,168];
+    const LTEAL = [232,245,246];
+    const GREY  = [147,149,152];
+    const LGREY = [248,249,250];
+    const BLACK = [26,26,26];
+    const WHITE = [255,255,255];
+    const AMBER = [255,248,225];
+    const W=190, ML=10;
+
+    // ── Header band ──
+    doc.setFillColor(...TEAL);
+    doc.rect(0,0,210,28,'F');
+    // Accent stripe
+    doc.setFillColor(...TEAL2);
+    doc.rect(0,24,210,4,'F');
+    doc.setFontSize(18); doc.setFont('helvetica','bold'); doc.setTextColor(...WHITE);
+    doc.text('REISEKOSTENABRECHNUNG', ML, 13);
+    doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(200,235,237);
+    doc.text('Mülheimer Verband Freikirchlich-Evangelischer Gemeinden e.V.', ML, 20);
+    let y = 38;
+
+    // ── Meta info box ──
+    doc.setFillColor(...LGREY);
+    doc.roundedRect(ML, y, W, 18, 2, 2, 'F');
+    doc.setDrawColor(220,220,220); doc.roundedRect(ML,y,W,18,2,2,'S');
+    doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(...GREY);
+    doc.text('EINGEREICHT AM', ML+4, y+5.5);
+    doc.text('MITARBEITER/IN', 80, y+5.5);
+    doc.text('GEMEINDE', 140, y+5.5);
+    doc.setFont('helvetica','normal'); doc.setTextColor(...BLACK); doc.setFontSize(9.5);
+    doc.text(datum||'—', ML+4, y+13);
+    doc.text(`${name}, ${vorn}`, 80, y+13);
+    doc.text(gem||'—', 140, y+13);
+    y += 24;
+
+    // ── Zeitraum + IBAN row ──
+    doc.setFillColor(...LGREY);
+    doc.roundedRect(ML,y,W,12,2,2,'F');
+    doc.setDrawColor(220,220,220); doc.roundedRect(ML,y,W,12,2,2,'S');
+    doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(...GREY);
+    doc.text('ZEITRAUM', ML+4, y+4.5);
+    doc.text('IBAN', 100, y+4.5);
+    doc.setFont('helvetica','normal'); doc.setTextColor(...BLACK); doc.setFontSize(9);
+    doc.text(`${MONTHS[selectedMonth]||selectedMonth||'—'} ${jahr}`, ML+4, y+10);
+    doc.text(iban||'nicht angegeben', 100, y+10);
+    y += 18;
+
+    function secTitle(title, color) {
+      const col = color || TEAL;
+      doc.setFillColor(...col);
+      doc.roundedRect(ML,y,W,7,1,1,'F');
+      doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(...WHITE);
+      doc.text(title.toUpperCase(), ML+3, y+4.8);
+      y += 10;
+    }
+
+    function tableSection(title, head, rows, sumLbl, sumVal, deductRows) {
+      if (!rows.length) return;
+      if (y > 235) { doc.addPage(); y=15; }
+      secTitle(title);
+      const foot = deductRows && deductRows.length
+        ? [...deductRows.map(d => [{content: d[0], styles:{halign:'right',fontStyle:'italic',textColor:GREY}}, {content:d[1], styles:{textColor:GREY}}]),
+           [{content: sumLbl, colSpan:head.length-1, styles:{halign:'right',fontStyle:'bold'}}, {content:sumVal, styles:{fontStyle:'bold'}}]]
+        : [[{content:sumLbl, colSpan:head.length-1, styles:{halign:'right',fontStyle:'bold'}}, {content:sumVal, styles:{fontStyle:'bold'}}]];
+      doc.autoTable({
+        startY:y, margin:{left:ML,right:ML},
+        head:[head], body:rows, foot:foot,
+        styles:{fontSize:8,cellPadding:1.8,font:'helvetica'},
+        headStyles:{fillColor:LTEAL,textColor:BLACK,fontStyle:'bold'},
+        alternateRowStyles:{fillColor:LGREY},
+        footStyles:{fillColor:[244,247,248],textColor:BLACK},
+        showFoot:'lastPage',
+      });
+      y = doc.lastAutoTable.finalY+5;
+    }
+
+    // ── 2. Tagegeld ──
+    const tgRows=[];
+    const tgDeductRows=[];
+    let tgBrutto=0, tgAbzug=0;
+    document.querySelectorAll('#tagegeld-rows .entry-row').forEach((r,i)=>{
+      const btn=r.querySelector('.allowance-btn.selected');
+      const brutto=btn?parseFloat(btn.dataset.val)||0:0;
+      tgBrutto+=brutto;
+      let abzug=0;
+      const mahlzeiten=[];
+      if(r.querySelector('.cb-frueh')?.checked){abzug+=brutto*0.20;mahlzeiten.push('Frühstück −20%');}
+      if(r.querySelector('.cb-mittag')?.checked){abzug+=brutto*0.40;mahlzeiten.push('Mittag −40%');}
+      if(r.querySelector('.cb-abend')?.checked){abzug+=brutto*0.40;mahlzeiten.push('Abendessen −40%');}
+      tgAbzug+=abzug;
+      const net=Math.max(0,brutto-abzug);
+      const mahlStr=mahlzeiten.length?` (Kürzung: ${mahlzeiten.join(', ')})`:'';
+      tgRows.push([i+1, r.querySelector('.tg-datum')?.value||'', r.querySelector('.tg-ziel')?.value||'',
+        (r.querySelector('.tg-std')?.value||'')+' Std.', brutto.toFixed(2)+' €',
+        abzug>0?('−'+abzug.toFixed(2)+' €'):'—', net.toFixed(2)+' €']);
+    });
+    if (tgAbzug > 0) {
+      tgDeductRows.push(['Brutto-Summe:', tgBrutto.toFixed(2)+' €']);
+      tgDeductRows.push(['Abzüge gestellte Mahlzeiten:', '−'+tgAbzug.toFixed(2)+' €']);
+    }
+    if(tgRows.length) tableSection('2 · Verpflegungsmehraufwand (Tagegeld)',
+      ['#','Datum','Reiseziel','Dauer','Brutto','Kürzung','Netto'],
+      tgRows, 'Summe Tagegeld (netto)', tgSum.toFixed(2)+' €', tgDeductRows);
+
+    // ── 3. Übernachtung ──
+    const ueRows=[];
+    document.querySelectorAll('#uebernachtung-rows .entry-row').forEach((r,i)=>{
+      ueRows.push([i+1,r.querySelector('.ue-datum')?.value||'',r.querySelector('.ue-ort')?.value||'',parseFloat(r.querySelector('.ue-betrag')?.value||0).toFixed(2)+' €']);
+    });
+    if(ueRows.length) tableSection('3 · Übernachtungskosten',['#','Datum','Unterkunft / Ort','Betrag'],ueRows,'Summe Übernachtung',ueSum.toFixed(2)+' €');
+
+    // ── 4. Fahrtkosten ──
+    const faRows=[];
+    document.querySelectorAll('#fahrt-rows .entry-row').forEach((r,i)=>{
+      const tm=r.querySelector('.transport-btn.selected')?.textContent?.trim()||'';
+      const km=r.querySelector('.fa-km')?.value?r.querySelector('.fa-km').value+' km':'—';
+      faRows.push([i+1,r.querySelector('.fa-datum')?.value||'',r.querySelector('.fa-strecke')?.value||'',tm,km,parseFloat(r.querySelector('.fa-betrag')?.value||0).toFixed(2)+' €']);
+    });
+    if(faRows.length) tableSection('4 · Fahrtkosten',['#','Datum','Strecke','Mittel','Km/Info','Betrag'],faRows,'Summe Fahrtkosten',faSum.toFixed(2)+' €');
+
+    // ── 5. Nebenkosten ──
+    const nbRows=[];
+    document.querySelectorAll('#neben-rows .entry-row').forEach((r,i)=>{
+      const bt='';
+      nbRows.push([i+1,r.querySelector('.nb-datum')?.value||'',(r.querySelector('.nb-art')?.value||'')+bt,parseFloat(r.querySelector('.nb-betrag')?.value||0).toFixed(2)+' €']);
+    });
+    if(nbRows.length) tableSection('5 · Nebenkosten',['#','Datum','Art der Ausgabe','Betrag'],nbRows,'Summe Nebenkosten',nbSum.toFixed(2)+' €');
+
+    // ── 6. Eigenbelege ──
+    const egRows=[];
+    document.querySelectorAll('#eigen-rows .entry-row').forEach((r,i)=>{
+      egRows.push([i+1,r.querySelector('.eg-datum')?.value||'',r.querySelector('.eg-art')?.value||'',r.querySelector('.eg-bgr')?.value||'',parseFloat(r.querySelector('.eg-betrag')?.value||0).toFixed(2)+' €']);
+    });
+    if(egRows.length) tableSection('6 · Eigenbelege',['#','Datum','Art','Begründung','Betrag'],egRows,'Summe Eigenbelege',egSum.toFixed(2)+' €');
+
+    // ── 7. Gesamtübersicht ──
+    if (y > 210) { doc.addPage(); y=15; }
+    secTitle('Zusammenfassung & Erstattungsbetrag');
+    doc.autoTable({
+      startY:y, margin:{left:ML,right:ML},
+      head:[['Position','Betrag']],
+      body:[
+        ['Verpflegungsmehraufwand (Tagegeld, netto)', tgSum.toFixed(2)+' €'],
+        ['Übernachtungskosten', ueSum.toFixed(2)+' €'],
+        ['Fahrtkosten', faSum.toFixed(2)+' €'],
+        ['Nebenkosten', nbSum.toFixed(2)+' €'],
+        ['Eigenbelege', egSum.toFixed(2)+' €'],
+      ],
+      foot:[[{content:'GESAMT-ERSTATTUNGSBETRAG', styles:{fontStyle:'bold',fontSize:11,textColor:WHITE,fillColor:TEAL}},{content:total.toFixed(2)+' €', styles:{fontStyle:'bold',fontSize:11,textColor:WHITE,fillColor:TEAL}}]],
+      styles:{fontSize:9,cellPadding:2.5,font:'helvetica'},
+      headStyles:{fillColor:LTEAL,textColor:BLACK,fontStyle:'bold'},
+      alternateRowStyles:{fillColor:LGREY},
+      showFoot:'lastPage',
+      footStyles:{fillColor:TEAL,textColor:WHITE},
+      columnStyles:{1:{halign:'right'}},
+    });
+    y = doc.lastAutoTable.finalY + 10;
+
+    // ── 8. Erklärung & Unterschriften ──
+    if (y > 220) { doc.addPage(); y=15; }
+    secTitle('Erklärung und Unterschriften');
+    doc.setFillColor(255,252,235); doc.roundedRect(ML,y,W,14,2,2,'F');
+    doc.setDrawColor(255,193,7,0.4); doc.roundedRect(ML,y,W,14,2,2,'S');
+    doc.setFontSize(8); doc.setFont('helvetica','italic'); doc.setTextColor(80,60,0);
+    const decl='Ich erkläre hiermit, dass sämtliche aufgeführten Ausgaben dienstlich veranlasst waren, die Angaben vollständig und korrekt sind, und alle beigefügten Belege echt und unverfälscht sind. Mir ist bekannt, dass Falschangaben arbeitsrechtliche Konsequenzen haben können.';
+    const dlines=doc.splitTextToSize(decl, W-8);
+    doc.text(dlines, ML+4, y+5);
+    y += 19;
+
+    // Signature lines
+    const sigW=(W-16)/3;
+    const sigLabels=['Datum & Unterschrift Mitarbeiter/in','Datum & Prüfvermerk Buchhaltung','ggf. Datum & Genehmigung Leitung'];
+    [0,1,2].forEach(i=>{
+      const sx=ML+i*(sigW+8);
+      doc.setFillColor(...LGREY); doc.roundedRect(sx,y,sigW,18,2,2,'F');
+      doc.setDrawColor(220,220,220); doc.roundedRect(sx,y,sigW,18,2,2,'S');
+      doc.setFontSize(7); doc.setFont('helvetica','bold'); doc.setTextColor(...GREY);
+      const lbl=doc.splitTextToSize(sigLabels[i], sigW-4);
+      doc.text(lbl, sx+3, y+4.5);
+      doc.setDrawColor(180,180,180); doc.line(sx+3,y+15,sx+sigW-3,y+15);
+    });
+    y += 24;
+
+    // Buchungshinweis
+    doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(...GREY);
+    doc.text('Buchungsdatum: ___________   Buchungskonto: ___________   Kostenstelle: ___________   Überwiesen am: ___________   Ref.: ___________', ML, y);
+
+    // ── Footer on all pages ──
+    const pageCount = doc.internal.getNumberOfPages();
+    for(let pg=1;pg<=pageCount;pg++){
+      doc.setPage(pg);
+      doc.setFillColor(248,249,250); doc.rect(0,287,210,10,'F');
+      doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(...GREY);
+      doc.text(`Mülheimer Verband Freikirchlich-Evangelischer Gemeinden e.V.  |  ${filename}`, ML, 293);
+      doc.text(`Seite ${pg} / ${pageCount}`, 200, 293, {align:'right'});
+    }
+
+    const mainPdfBytes = doc.output('arraybuffer');
+
+    // ── Merge uploaded files ──
+    const {PDFDocument, rgb, StandardFonts} = PDFLib;
+    const mergedPdf = await PDFDocument.load(mainPdfBytes);
+
+    for (let i=0; i<uploadedFiles.length; i++) {
+      const uf = uploadedFiles[i];
+      status.textContent = `Beleg ${i+1} von ${uploadedFiles.length} wird angehängt…`;
+      try {
+        const bytes = await uf.file.arrayBuffer();
+        if (uf.type === 'application/pdf') {
+          const sub = await PDFDocument.load(bytes);
+          const pages = await mergedPdf.copyPages(sub, sub.getPageIndices());
+          pages.forEach(p => mergedPdf.addPage(p));
+        } else {
+          const page = mergedPdf.addPage();
+          const {width:pw, height:ph} = page.getSize();
+          const font = await mergedPdf.embedFont(StandardFonts.Helvetica);
+          let img = uf.type==='image/jpeg' ? await mergedPdf.embedJpg(bytes) : await mergedPdf.embedPng(bytes);
+          page.drawText(`Beleg: ${uf.name}`, {x:30, y:ph-28, size:10, font, color:rgb(0.13,0.36,0.37)});
+          const dims = img.scaleToFit(pw-60, ph-80);
+          page.drawImage(img, {x:(pw-dims.width)/2, y:(ph-dims.height)/2-10, width:dims.width, height:dims.height});
+        }
+      } catch(e) { console.warn('Skipped:', uf.name, e); }
+    }
+
+    status.textContent = 'Speichere PDF…';
+    const finalBytes = await mergedPdf.save();
+    const blob = new Blob([finalBytes], {type:'application/pdf'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download=filename; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+
+    overlay.classList.remove('active');
+    document.querySelectorAll('.step-card').forEach(c=>c.classList.remove('active'));
+    document.getElementById('step-success').classList.add('active');
+    document.getElementById('successFilename').textContent = filename;
+    document.getElementById('successFileCount').textContent =
+      uploadedFiles.length ? `+ ${uploadedFiles.length} Beleg${uploadedFiles.length>1?'e':''} direkt angehängt` : 'Keine Belege angehängt';
+    window.scrollTo({top:0,behavior:'smooth'});
+
+  } catch(err) {
+    overlay.classList.remove('active');
+    console.error('PDF error:', err);
+    alert('Fehler beim PDF-Erstellen: '+err.message+'\n\nBitte prüfe, ob die Seite vollständig geladen ist.');
+  }
+}
+
+function resetForm() { location.reload(); }
+updateProgress();
+</script>
+</body>
+</html>
