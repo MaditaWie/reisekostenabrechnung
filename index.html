@@ -395,7 +395,7 @@
   <div class="step-body">
     <div class="hint-box">
       <strong>Wie wird abgerechnet?</strong><br>
-      • <strong>PKW:</strong> 0,38 € pro Kilometer (Hin- und Rückfahrt separat eintragen) – gilt seit 1.1.2026. Routennachweis (z.B. Google Maps Screenshot) als Beleg beilegen.<br>
+      • <strong>PKW:</strong> 0,30 € pro Kilometer (Hin- und Rückfahrt separat eintragen). Routennachweis (z.B. Google Maps Screenshot) als Beleg beilegen.<br>
       • <strong>Bahn / ÖPNV / Flug:</strong> Tatsächlicher Ticketpreis – Originalticket oder Buchungsbestätigung als Beleg.<br>
       • <strong>Taxi:</strong> Tatsächlicher Preis laut Taxiquittung.
       <div class="hint-example">03.03.2025 · Hamburg Hbf → Mülheim an der Ruhr · Bahn · 58,90 € · Buchungsbestätigung anbei</div>
@@ -727,7 +727,7 @@ function toggleTransport(btn, e, mode) {
 }
 function calcFahrtkostenBetrag(row) {
   const km = parseFloat(row.querySelector('.fa-km')?.value) || 0;
-  const betrag = (km * 0.38).toFixed(2);
+  const betrag = (km * 0.30).toFixed(2);
   const betragEl = row.querySelector('.fa-betrag');
   if (betragEl) betragEl.value = betrag;
 }
