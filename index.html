@@ -888,9 +888,9 @@ async function generateAndDownloadPDF(filename) {
       tgBrutto+=brutto;
       let abzug=0;
       const mahlzeiten=[];
-      if(r.querySelector('.cb-frueh')?.checked){abzug+=brutto*0.20;mahlzeiten.push('Frühstück −20%');}
-      if(r.querySelector('.cb-mittag')?.checked){abzug+=brutto*0.40;mahlzeiten.push('Mittag −40%');}
-      if(r.querySelector('.cb-abend')?.checked){abzug+=brutto*0.40;mahlzeiten.push('Abendessen −40%');}
+      if(r.querySelector('.cb-frueh')?.checked){abzug+=5.60;mahlzeiten.push('Frühstück −5,60 €');}
+      if(r.querySelector('.cb-mittag')?.checked){abzug+=11.20;mahlzeiten.push('Mittag −11,20 €');}
+      if(r.querySelector('.cb-abend')?.checked){abzug+=11.20;mahlzeiten.push('Abendessen −11,20 €');}
       tgAbzug+=abzug;
       const net=Math.max(0,brutto-abzug);
       const mahlStr=mahlzeiten.length?` (Kürzung: ${mahlzeiten.join(', ')})`:'';
